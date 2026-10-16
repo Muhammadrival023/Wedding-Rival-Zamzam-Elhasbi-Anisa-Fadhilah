@@ -1,0 +1,8 @@
+{
+  "name": "Bismillah Nikah - Wedding Planner",
+  "description": "Aplikasi wedding planner cerdas dan komprehensif untuk Rival & Anisa: kelola daftar tamu, anggaran biaya, timeline persiapan, notifikasi pengingat tenggat waktu, kolaborasi real-time pasangan, integrasi kalender, rekomendasi vendor cerdas, ekspor laporan bulanan, dan sistem notifikasi email.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
