@@ -42,6 +42,10 @@ export function buildMonthlyReportEmail(
   const subject = `[Bismillah Nikah] Laporan Bulanan Persiapan Pernikahan ${couple.groomName} & ${couple.brideName}`;
 
   const textContent = `
+Assalamu'alaikum, ${couple.groomName} & ${couple.brideName},
+
+Berikut laporan bulanan persiapan pernikahan kalian — anggaran, tamu, dan progres tugas, semuanya dalam satu rangkuman.
+
 LAPORAN BULANAN PERSIAPAN PERNIKAHAN
 Mempelai: ${couple.groomName} & ${couple.brideName}
 Tanggal Pernikahan: ${couple.weddingDate} (${couple.weddingCity})
@@ -58,8 +62,10 @@ STATUS DAFTAR TAMU:
 PROGRES TIMELINE & MILESTONES:
 - Progres Keseluruhan: ${progressPercent}% (${completedTasks} dari ${totalTasks} tugas selesai)
 
-Semangat terus mempersiapkan hari bahagia kalian!
-Akses aplikasi: Bismillah Nikah Wedding Planner
+Semangat terus mempersiapkan hari bahagia kalian! Semoga Allah mudahkan setiap langkahnya sampai hari-H.
+
+Salam hangat,
+Bismillah Nikah
   `.trim();
 
   const htmlContent = `
@@ -124,8 +130,8 @@ Akses aplikasi: Bismillah Nikah Wedding Planner
       </p>
     </div>
     <div class="footer">
-      Dikirim secara otomatis untuk ${couple.groomEmail} & ${couple.brideEmail}<br>
-      BISMILLAH NIKAH • Aplikasi Kolaborasi Persiapan Pernikahan
+      Laporan ini dikirim untuk ${couple.groomName} & ${couple.brideName} 💍<br>
+      BISMILLAH NIKAH • Teman persiapan pernikahan kalian
     </div>
   </div>
 </body>
@@ -145,19 +151,18 @@ export function buildDeadlineAlertEmail(
   couple: CoupleInfo,
   urgentTasks: TimelineTask[]
 ): EmailPayload {
-  const subject = `⚠️ [Pengingat Tenggat Waktu] Ada ${urgentTasks.length} Tugas Pernikahan Mendekati Batas Waktu`;
+  const subject = `Pengingat lembut: ${urgentTasks.length} tugas persiapan menanti diselesaikan 💍`;
 
   const taskListText = urgentTasks.map((t, idx) => `${idx + 1}. ${t.title} (Jatuh Tempo: ${t.dueDate}, PIC: ${t.assignedTo})`).join('\n');
 
   const textContent = `
-PENGINGAT TENGGAT WAKTU PERSIAPAN PERNIKAHAN
-Hai ${couple.groomName} & ${couple.brideName},
+Assalamu'alaikum, ${couple.groomName} & ${couple.brideName},
 
-Terdapat ${urgentTasks.length} tugas yang mendekati batas waktu atau perlu segera dituntaskan:
+Ada ${urgentTasks.length} tugas yang tenggatnya sudah dekat — yuk selesaikan bareng, satu per satu:
 
 ${taskListText}
 
-Mohon segera koordinasikan bersama pasangan agar persiapan berjalan lancar tanpa kendala.
+Tidak perlu terburu-buru, yang penting jalan terus. Buka aplikasi untuk menandai tugas yang sudah selesai ya.
 
 Salam hangat,
 Bismillah Nikah Wedding Planner
@@ -177,13 +182,13 @@ Bismillah Nikah Wedding Planner
 <html>
 <body style="font-family: Arial, sans-serif; background-color: #fafaf9; padding: 20px;">
   <div style="max-width: 540px; margin: 0 auto; background: #fff; border-radius: 12px; border: 1px solid #e7e5e4; padding: 24px;">
-    <h2 style="color: #b45309; margin-top: 0;">⚠️ Pengingat Tenggat Waktu</h2>
+    <h2 style="color: #b45309; margin-top: 0;">Pengingat Lembut 💍</h2>
     <p style="color: #44403c; font-size: 14px;">
-      Hai ${couple.groomName} & ${couple.brideName}, berikut adalah tugas yang mendekati batas waktu atau perlu segera ditinjau:
+      Assalamu'alaikum, ${couple.groomName} & ${couple.brideName}, berikut adalah tugas yang tenggatnya sudah dekat — yuk selesaikan bareng, satu per satu:
     </p>
     ${taskListHtml}
     <p style="font-size: 13px; color: #78716c; margin-top: 20px;">
-      Buka aplikasi Wedding Planner untuk memperbarui status tugas setelah selesai.
+      Tidak perlu terburu-buru, yang penting jalan terus. Buka aplikasi Wedding Planner untuk menandai tugas yang sudah selesai ya.
     </p>
   </div>
 </body>
@@ -196,6 +201,77 @@ Bismillah Nikah Wedding Planner
     htmlContent,
     textContent,
     trigger: 'deadline_warning',
+  };
+}
+
+export function buildPaymentDueEmail(
+  couple: CoupleInfo,
+  pendingPayments: BudgetItem[]
+): EmailPayload {
+  const totalSisa = pendingPayments.reduce(
+    (acc, b) => acc + ((b.actualCost || b.estimatedCost) - b.paidAmount),
+    0
+  );
+
+  const itemListText = pendingPayments
+    .map(
+      (b, idx) =>
+        `${idx + 1}. ${b.name} (${b.category}) — Sisa ${formatRupiah((b.actualCost || b.estimatedCost) - b.paidAmount)} (Jatuh Tempo: ${b.dueDate}, Status: ${b.status})`
+    )
+    .join('\n');
+
+  const subject = `Pengingat lembut: ${pendingPayments.length} pembayaran vendor menanti dilunasi 💍`;
+
+  const textContent = `
+Assalamu'alaikum, ${couple.groomName} & ${couple.brideName},
+
+Ada ${pendingPayments.length} pembayaran vendor yang belum lunas, total sisa ${formatRupiah(totalSisa)}:
+
+${itemListText}
+
+Yuk dijadwalkan pelunasannya satu per satu, supaya tidak ada yang terlewat menjelang hari-H.
+
+Salam hangat,
+Bismillah Nikah Wedding Planner
+  `.trim();
+
+  const itemListHtml = pendingPayments
+    .map(
+      (b) => `
+    <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px; margin-bottom: 8px;">
+      <div style="font-weight: 600; font-size: 14px; color: #92400e;">${b.name}</div>
+      <div style="font-size: 12px; color: #78350f; margin-top: 4px;">
+        Sisa: <b>${formatRupiah((b.actualCost || b.estimatedCost) - b.paidAmount)}</b> • Jatuh Tempo: <b>${b.dueDate}</b> • Status: <b>${b.status}</b>
+      </div>
+    </div>
+  `
+    )
+    .join('');
+
+  const htmlContent = `
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; background-color: #fafaf9; padding: 20px;">
+  <div style="max-width: 540px; margin: 0 auto; background: #fff; border-radius: 12px; border: 1px solid #e7e5e4; padding: 24px;">
+    <h2 style="color: #b45309; margin-top: 0;">Pengingat Pembayaran 💍</h2>
+    <p style="color: #44403c; font-size: 14px;">
+      Assalamu'alaikum, ${couple.groomName} & ${couple.brideName}, berikut ${pendingPayments.length} pembayaran vendor yang belum lunas (total sisa <b>${formatRupiah(totalSisa)}</b>):
+    </p>
+    ${itemListHtml}
+    <p style="font-size: 13px; color: #78716c; margin-top: 20px;">
+      Yuk dijadwalkan pelunasannya satu per satu. Buka aplikasi Wedding Planner untuk memperbarui status pembayaran setelah lunas.
+    </p>
+  </div>
+</body>
+</html>
+  `.trim();
+
+  return {
+    recipient: `${couple.groomEmail}, ${couple.brideEmail}`,
+    subject,
+    htmlContent,
+    textContent,
+    trigger: 'payment_due',
   };
 }
 

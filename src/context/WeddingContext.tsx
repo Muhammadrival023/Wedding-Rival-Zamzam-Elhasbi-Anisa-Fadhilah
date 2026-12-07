@@ -69,7 +69,7 @@ interface WeddingContextType {
   deleteRundownItem: (id: string) => void;
 
   // Notification & Email actions
-  sendEmailNotification: (payload: EmailPayload) => Promise<boolean>;
+  sendEmailNotification: (payload: EmailPayload, simulated?: boolean) => Promise<boolean>;
   requestBrowserNotification: () => Promise<void>;
   triggerTaskDeadlineCheck: () => void;
   resetToDefaultData: () => void;
@@ -301,7 +301,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const addGuest = useCallback((guestData: Omit<Guest, 'id' | 'updatedAt' | 'updatedBy'>) => {
     const newGuest: Guest = {
       ...guestData,
-      id: `g-${Date.now()}`,
+      id: `g-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       updatedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
       updatedBy: couple.activeRole,
     };
@@ -346,7 +346,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const importGuests = useCallback((newGuests: Partial<Guest>[]) => {
     setGuests((prev) => {
       const formatted: Guest[] = newGuests.map((g, idx) => ({
-        id: g.id || `g-imp-${Date.now()}-${idx}`,
+        id: g.id || `g-imp-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
         name: g.name || 'Tamu Undangan',
         category: g.category || 'Sahabat',
         pax: g.pax || 1,
@@ -371,7 +371,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const addBudgetItem = useCallback((itemData: Omit<BudgetItem, 'id' | 'updatedAt' | 'updatedBy'>) => {
     const newItem: BudgetItem = {
       ...itemData,
-      id: `b-${Date.now()}`,
+      id: `b-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       updatedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
       updatedBy: couple.activeRole,
     };
@@ -416,7 +416,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const addVendorToBudget = useCallback((vendor: VendorRecommendation, packageIdx = 0) => {
     const pkg = vendor.packages[packageIdx] || { name: 'Paket Standar', price: vendor.priceStartingFrom, description: '' };
     const newItem: BudgetItem = {
-      id: `b-ven-${Date.now()}`,
+      id: `b-ven-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       category: vendor.category,
       name: `${vendor.name} - ${pkg.name}`,
       estimatedCost: pkg.price,
@@ -441,7 +441,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const addTimelineTask = useCallback((taskData: Omit<TimelineTask, 'id' | 'updatedAt' | 'updatedBy'>) => {
     const newTask: TimelineTask = {
       ...taskData,
-      id: `t-${Date.now()}`,
+      id: `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       updatedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
       updatedBy: couple.activeRole,
     };
@@ -513,7 +513,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const addRundownItem = useCallback((itemData: Omit<RundownItem, 'id'>) => {
     const newItem: RundownItem = {
       ...itemData,
-      id: `r-${Date.now()}`,
+      id: `r-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     };
     setRundownItems((prev) => {
       const next = [...prev, newItem];
@@ -567,17 +567,31 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, [urgentTasks]);
 
-  // Send Email notification
-  const sendEmailNotification = useCallback(async (payload: EmailPayload): Promise<boolean> => {
+  // Jalankan pengecekan tenggat sekali saat aplikasi dibuka — sebelumnya fungsi
+  // ini tidak pernah dipanggil dari mana pun, jadi notifikasi desktop otomatis
+  // tidak pernah muncul. Fungsi di atas sudah menjaga izin (hanya bila granted).
+  // Sengaja deps kosong: cek sekali saat buka, bukan tiap tugas berubah.
+  useEffect(() => {
+    triggerTaskDeadlineCheck();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Send Email notification — CATATAN JUJUR: aplikasi ini tidak punya server
+  // email, jadi tidak ada email yang benar-benar terkirim otomatis. Ada dua jalur:
+  // (1) simulasi/pratinjau → hanya dicatat di log sebagai 'Preview';
+  // (2) mailto → dibuka di aplikasi email pengguna, dicatat sebagai 'Preview'
+  // dengan ringkasan yang menjelaskan hal itu. Status 'Terkirim' TIDAK PERNAH
+  // dipakai karena akan membohongi pengguna.
+  const sendEmailNotification = useCallback(async (payload: EmailPayload, simulated = false): Promise<boolean> => {
     // Audit log
     const newLog: EmailNotificationLog = {
-      id: `em-${Date.now()}`,
+      id: `em-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
       recipient: payload.recipient,
       subject: payload.subject,
       trigger: payload.trigger,
-      status: 'Terkirim',
-      summary: payload.textContent.slice(0, 100) + '...',
+      status: 'Preview',
+      summary: (simulated ? '[Simulasi — email tidak benar-benar dikirim] ' : '[Dibuka di aplikasi email via mailto — belum tentu terkirim] ') + payload.textContent.slice(0, 100) + '...',
     };
 
     setEmailLogs((prev) => {
@@ -599,7 +613,17 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setActivities(initialActivities);
     setEmailLogs(initialEmailLogs);
     try {
-      localStorage.clear();
+      // Hapus HANYA kunci aplikasi ini — localStorage.clear() ikut menghapus
+      // data aplikasi lain yang kebetulan berbagi origin yang sama.
+      [
+        `${STORAGE_KEY}_couple`,
+        `${STORAGE_KEY}_guests`,
+        `${STORAGE_KEY}_budget`,
+        `${STORAGE_KEY}_tasks`,
+        `${STORAGE_KEY}_rundown`,
+        `${STORAGE_KEY}_activities`,
+        `${STORAGE_KEY}_emaillogs`,
+      ].forEach((k) => localStorage.removeItem(k));
     } catch {}
   }, []);
 

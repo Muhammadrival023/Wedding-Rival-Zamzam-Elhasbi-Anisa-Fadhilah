@@ -83,7 +83,7 @@ export const VendorRecommendationView: React.FC = () => {
         <div className="bg-stone-100 p-2.5 rounded-xl border border-stone-200 text-xs flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-amber-600" />
           <span>
-            Pagu Anda: <strong className="font-mono text-stone-900">{formatRupiah(couple.targetBudget)}</strong>
+            Anggaran Anda: <strong className="font-mono text-stone-900">{formatRupiah(couple.targetBudget)}</strong>
             {' · '}
             Skenario <strong className="capitalize text-stone-900">{couple.budgetScenario}</strong>
           </span>
@@ -274,10 +274,15 @@ export const VendorRecommendationView: React.FC = () => {
                       {vendor.phone}
                     </a>
                     <span>·</span>
-                    <span className="flex items-center gap-1 font-mono text-stone-600">
+                    <a
+                      href={`https://instagram.com/${vendor.instagram.replace(/^@/, '')}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-1 font-mono text-stone-600 hover:text-pink-700"
+                    >
                       <Instagram className="w-3.5 h-3.5 text-pink-600" />
                       {vendor.instagram}
-                    </span>
+                    </a>
                   </div>
 
                   {/* Add to Budget Button */}

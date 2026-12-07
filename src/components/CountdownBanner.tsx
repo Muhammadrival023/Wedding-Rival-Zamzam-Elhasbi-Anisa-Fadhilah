@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useWedding } from '../context/WeddingContext';
+import { formatTanggalID } from '../utils/date';
 import { Calendar, Edit3, ExternalLink, MapPin, Check } from 'lucide-react';
 
 export const CountdownBanner: React.FC = () => {
@@ -57,12 +58,7 @@ export const CountdownBanner: React.FC = () => {
     setIsEditing(false);
   };
 
-  const formattedWeddingDate = new Date(couple.weddingDate).toLocaleDateString('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const formattedWeddingDate = formatTanggalID(couple.weddingDate);
 
   return (
     <div className="bg-stone-900 text-stone-100 border-b border-stone-800">
@@ -82,6 +78,9 @@ export const CountdownBanner: React.FC = () => {
                 <Edit3 className="w-3.5 h-3.5" />
               </button>
             </div>
+            <p className="text-xs text-stone-300">
+              Bismillah — insya Allah {timeLeft.days} hari lagi menuju hari bahagia kami. Semoga Allah mudahkan setiap langkah persiapannya.
+            </p>
             <div className="flex flex-wrap items-center gap-2 text-xs text-stone-300">
               <span className="flex items-center gap-1 font-mono">
                 <Calendar className="w-3.5 h-3.5 text-stone-400" />

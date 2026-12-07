@@ -8,6 +8,7 @@ import { useWedding } from '../context/WeddingContext';
 import { Guest, GuestCategory, RsvpStatus, GiftType } from '../types/wedding';
 import { exportGuestsCsv, parseGuestCsv } from '../services/exportService';
 import { formatRupiah } from '../services/emailService';
+import { formatTanggalID } from '../utils/date';
 import {
   Users,
   Search,
@@ -142,17 +143,12 @@ export const GuestListView: React.FC = () => {
 
   const generateWaMessage = () => {
     if (!waGuest) return '';
-    const dateFormatted = new Date(couple.weddingDate).toLocaleDateString('id-ID', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
+    const dateFormatted = formatTanggalID(couple.weddingDate);
 
     if (waTemplateType === 'undangan') {
-      return `Yth. ${waGuest.name},\n\nBismillahirrohmanirrohim.\nDengan segala kerendahan hati, kami mengundang Anda untuk hadir di hari bahagia pernikahan kami:\n\n💍 ${couple.groomName} & ${couple.brideName}\n📅 ${dateFormatted}\n📍 ${couple.weddingVenue}, ${couple.weddingCity}\n\nKehadiran dan doa restu Anda merupakan kehormatan serta kebahagiaan terbesar bagi kami sekeluarga.\n\nTerima kasih.`;
+      return `Assalamu'alaikum warahmatullahi wabarakatuh, Yth. ${waGuest.name},\n\nBismillahirrahmanirrahim.\nDengan segala kerendahan hati, kami mengundang Anda untuk hadir di hari bahagia pernikahan kami:\n\n💍 ${couple.groomName} & ${couple.brideName}\n📅 ${dateFormatted}\n📍 ${couple.weddingVenue}, ${couple.weddingCity}\n\nKehadiran dan doa restu Anda merupakan kehormatan serta kebahagiaan terbesar bagi kami sekeluarga.\n\nKami mohon doa restunya. Jazakumullahu khairan.`;
     } else if (waTemplateType === 'pengingat') {
-      return `Halo ${waGuest.name},\n\nMengingatkan kembali bahwa acara pernikahan ${couple.groomName} & ${couple.brideName} akan dilaksanakan pada ${dateFormatted} di ${couple.weddingVenue}.\n\nKami sangat menantikan kehadiran Anda. Semoga selalu diberikan kesehatan dan kelancaran. Sampai jumpa!`;
+      return `Assalamu'alaikum, ${waGuest.name},\n\nMengingatkan kembali bahwa acara pernikahan ${couple.groomName} & ${couple.brideName} akan dilaksanakan pada ${dateFormatted} di ${couple.weddingVenue}.\n\nKami sangat menantikan kehadiran Anda. Semoga selalu diberikan kesehatan dan kelancaran. Sampai jumpa!`;
     } else {
       return `Yth. ${waGuest.name},\n\nTerima kasih yang sebesar-besarnya atas kehadiran dan doa restu yang telah Anda berikan pada pernikahan kami, ${couple.groomName} & ${couple.brideName}.\n\nSemoga tali silaturahmi kita senantiasa terjaga. Salam hangat untuk seluruh keluarga.`;
     }
@@ -330,7 +326,7 @@ export const GuestListView: React.FC = () => {
               {filteredGuests.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-stone-500">
-                    Tidak ada data tamu yang cocok dengan filter.
+                    Belum ada tamu yang cocok dengan filter ini — coba ubah pencarian atau tambah tamu baru.
                   </td>
                 </tr>
               ) : (

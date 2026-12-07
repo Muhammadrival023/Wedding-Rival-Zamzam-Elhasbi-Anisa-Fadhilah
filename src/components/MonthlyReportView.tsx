@@ -6,6 +6,7 @@
 import React from 'react';
 import { useWedding } from '../context/WeddingContext';
 import { formatRupiah } from '../services/emailService';
+import { formatTanggalID } from '../utils/date';
 import { exportBudgetCsv, exportGuestsCsv } from '../services/exportService';
 import {
   Printer,
@@ -31,12 +32,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({ onOpenEmai
     year: 'numeric',
   });
 
-  const weddingDateFormatted = new Date(couple.weddingDate).toLocaleDateString('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const weddingDateFormatted = formatTanggalID(couple.weddingDate);
 
   // Financial calculations
   const totalEstimated = budgetItems.reduce((acc, b) => acc + (b.actualCost || b.estimatedCost), 0);
@@ -65,7 +61,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({ onOpenEmai
       <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-stone-200 shadow-xs">
         <div>
           <h2 className="font-serif text-lg font-bold text-stone-900">
-            Laporan Eksekutif Bulanan Pernikahan
+            Laporan Bulanan Persiapan Pernikahan
           </h2>
           <p className="text-xs text-stone-500">
             Dokumen rangkuman resmi keuangan, progres milestone, dan konfirmasi tamu
@@ -103,7 +99,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({ onOpenEmai
         <div className="border-b-2 border-stone-900 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <div className="text-[11px] font-mono tracking-widest uppercase text-stone-500">
-              Dokumen Resmi Laporan Berkala
+              Ringkasan Bulanan Persiapan Pernikahan
             </div>
             <h1 className="font-serif text-3xl font-bold tracking-tight text-stone-900 mt-1">
               Bismillah Nikah — Laporan Bulanan
@@ -125,7 +121,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({ onOpenEmai
           <div className="flex items-center justify-between border-b border-stone-200 pb-2">
             <h3 className="font-serif text-base font-bold text-stone-900 flex items-center gap-2">
               <Wallet className="w-4 h-4 text-stone-600" />
-              1. Ringkasan Keuangan & Serapan Anggaran
+              1. Ringkasan Keuangan & Anggaran
             </h3>
             <span className="text-xs font-mono text-stone-500">
               Skenario: <strong className="capitalize text-stone-900">{couple.budgetScenario}</strong>
@@ -134,7 +130,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({ onOpenEmai
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3 bg-stone-50 border border-stone-200 rounded-xl">
-              <div className="text-[11px] text-stone-500">Total Pagu Anggaran</div>
+              <div className="text-[11px] text-stone-500">Total Anggaran</div>
               <div className="font-mono text-base font-bold text-stone-900 mt-1">
                 {formatRupiah(couple.targetBudget)}
               </div>
@@ -146,13 +142,13 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({ onOpenEmai
               </div>
             </div>
             <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
-              <div className="text-[11px] text-emerald-800">Realisasi / DP Terbayar</div>
+              <div className="text-[11px] text-emerald-800">Sudah Terbayar (DP & Pelunasan)</div>
               <div className="font-mono text-base font-bold text-emerald-900 mt-1">
                 {formatRupiah(totalPaid)} ({absorptionRate}%)
               </div>
             </div>
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl">
-              <div className="text-[11px] text-amber-800">Sisa Pelunasan Wajib</div>
+              <div className="text-[11px] text-amber-800">Sisa yang Perlu Dilunasi</div>
               <div className="font-mono text-base font-bold text-amber-900 mt-1">
                 {formatRupiah(totalRemaining)}
               </div>
@@ -251,7 +247,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({ onOpenEmai
               <ul className="text-xs text-stone-700 space-y-1 list-disc pl-4">
                 {completedTasks.slice(0, 4).map((t) => (
                   <li key={t.id}>
-                    <strong>{t.title}</strong> — PIC: {t.assignedTo}
+                    <strong>{t.title}</strong> — Penanggung jawab: {t.assignedTo}
                   </li>
                 ))}
               </ul>

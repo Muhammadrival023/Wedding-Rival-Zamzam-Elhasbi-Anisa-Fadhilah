@@ -113,7 +113,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                           Tenggat: {task.dueDate}
                         </span>
                         <span>·</span>
-                        <span>PIC: {task.assignedTo}</span>
+                        <span>Penanggung jawab: {task.assignedTo}</span>
                       </div>
                     </div>
                     <button
@@ -141,7 +141,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   className="text-xs text-stone-700 hover:text-stone-900 font-medium flex items-center gap-1"
                 >
                   <Mail className="w-3 h-3" />
-                  Kirim Alert Finansial
+                  Kirim Pengingat Pembayaran
                 </button>
               )}
             </div>

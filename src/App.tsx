@@ -115,7 +115,7 @@ function WeddingApp() {
             <span>·</span>
             <button
               onClick={() => {
-                if (window.confirm('Reset semua data kembali ke default awal template?')) {
+                if (window.confirm('Hapus semua data dan kembali ke contoh awal? Tindakan ini tidak bisa dibatalkan.')) {
                   resetToDefaultData();
                 }
               }}

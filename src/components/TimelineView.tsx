@@ -350,7 +350,7 @@ export const TimelineView: React.FC = () => {
                       const urgency = getTaskUrgency(task);
                       const gCalLink = getGoogleCalendarLink(
                         `💍 Nikah: ${task.title}`,
-                        `${task.description}\nPIC: ${task.assignedTo}`,
+                        `${task.description}\nPenanggung jawab: ${task.assignedTo}`,
                         task.dueDate,
                         task.location || couple.weddingVenue
                       );
@@ -403,7 +403,7 @@ export const TimelineView: React.FC = () => {
                                   Tenggat: {task.dueDate}
                                 </span>
                                 <span>·</span>
-                                <span>PIC: <strong className="text-stone-800">{task.assignedTo}</strong></span>
+                                <span>Penanggung jawab: <strong className="text-stone-800">{task.assignedTo}</strong></span>
                                 {task.location && (
                                   <>
                                     <span>·</span>
@@ -489,7 +489,7 @@ export const TimelineView: React.FC = () => {
                 <tr className="bg-stone-50 border-b border-stone-200 text-stone-600 font-semibold">
                   <th className="py-3 px-4 w-36">Waktu</th>
                   <th className="py-3 px-4">Kegiatan / Prosesi</th>
-                  <th className="py-3 px-4">PIC / Penanggung Jawab</th>
+                  <th className="py-3 px-4">Penanggung Jawab</th>
                   <th className="py-3 px-4">Lokasi Ruangan</th>
                   <th className="py-3 px-4">Catatan Khusus</th>
                   <th className="py-3 px-4 text-right">Aksi</th>
@@ -584,7 +584,7 @@ export const TimelineView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1">Penanggung Jawab (PIC)</label>
+                  <label className="block text-xs font-medium text-stone-700 mb-1">Penanggung Jawab</label>
                   <select
                     value={taskForm.assignedTo}
                     onChange={(e) => setTaskForm({ ...taskForm, assignedTo: e.target.value as any })}
@@ -687,7 +687,7 @@ export const TimelineView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1">Koordinator / PIC</label>
+                  <label className="block text-xs font-medium text-stone-700 mb-1">Koordinator</label>
                   <input
                     type="text"
                     value={rundownForm.pic}

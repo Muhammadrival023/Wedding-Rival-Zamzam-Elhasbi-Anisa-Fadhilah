@@ -32,6 +32,11 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
       desc: 'Kelola dekorasi, busana/MUA, undangan & checklist',
     },
     {
+      role: 'Bersama',
+      label: 'Bersama (Rival & Anisa)',
+      desc: 'Peran gabungan — perubahan dicatat atas nama berdua',
+    },
+    {
       role: 'Wedding Organizer',
       label: 'Wedding Organizer (WO)',
       desc: 'Koordinasi rundown acara hari-H & briefing vendor',
@@ -65,10 +70,11 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
             <Users className="w-5 h-5 text-stone-800" />
             <div>
               <h3 className="font-serif text-lg font-bold text-stone-900">
-                Kolaborasi Pasangan Real-Time
+                Ruang Bareng Rival & Anisa
               </h3>
               <p className="text-xs text-stone-500">
-                Sinkronisasi data otomatis antara Rival & Anisa di berbagai perangkat
+                Sinkronisasi otomatis antar-tab di peramban yang sama — bukan antar
+                perangkat (tidak ada server sinkronisasi)
               </p>
             </div>
           </div>
@@ -87,7 +93,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-[11px] text-stone-400 uppercase tracking-wider block">
-                  Kode Kolaborasi Ruang Nikah
+                  Kode Ruang Nikah
                 </span>
                 <span className="font-mono text-base font-bold text-white tracking-widest">
                   {couple.roomCode}
@@ -114,18 +120,22 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
             <div className="pt-2 border-t border-stone-800 flex items-center justify-between text-xs text-stone-300">
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Sinkronisasi Jalur Broadcast: Aktif
+                Sinkronisasi antar-tab (peramban yang sama): Aktif
               </span>
               <span className="text-stone-400">
-                {partnerPresent ? 'Pasangan terhubung di tab lain' : 'Buka di 2 tab untuk menguji live sync'}
+                {partnerPresent ? 'Pasangan terhubung di tab lain' : 'Buka di dua tab untuk melihat perubahan langsung'}
               </span>
             </div>
+            <p className="text-[11px] text-stone-500 pt-1">
+              Kode ruang di atas hanya penanda bersama, bukan kunci server — data
+              tersimpan di peramban masing-masing dan tidak berpindah perangkat.
+            </p>
           </div>
 
           {/* Role Switcher */}
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-3">
-              Pilih Identitas Anda Sekarang
+              Siapa yang sedang memakai aplikasi ini?
             </div>
             <div className="space-y-2">
               {roles.map((item) => {
@@ -162,7 +172,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
           <div>
             <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-stone-500 mb-3">
               <Activity className="w-3.5 h-3.5 text-stone-600" />
-              Riwayat Aktivitas & Perubahan Pasangan
+              Yang Baru Dilakukan Pasangan
             </div>
             <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
               {activities.slice(0, 8).map((act) => (

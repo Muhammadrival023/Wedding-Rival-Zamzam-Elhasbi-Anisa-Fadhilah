@@ -8,6 +8,7 @@ import { useWedding } from '../context/WeddingContext';
 import {
   buildMonthlyReportEmail,
   buildDeadlineAlertEmail,
+  buildPaymentDueEmail,
   openMailtoClient,
   EmailPayload,
 } from '../services/emailService';
@@ -30,6 +31,7 @@ export const EmailModal: React.FC<EmailModalProps> = ({
     timelineTasks,
     guests,
     urgentTasks,
+    pendingPayments,
     sendEmailNotification,
     emailLogs,
   } = useWedding();
@@ -47,6 +49,12 @@ export const EmailModal: React.FC<EmailModalProps> = ({
   let payload: EmailPayload;
   if (triggerType === 'deadline_warning') {
     payload = buildDeadlineAlertEmail(couple, urgentTasks.length > 0 ? urgentTasks : timelineTasks.slice(0, 3));
+  } else if (triggerType === 'payment_due') {
+    // Sebelumnya pemicu ini jatuh ke laporan bulanan secara diam-diam.
+    payload = buildPaymentDueEmail(
+      couple,
+      pendingPayments.length > 0 ? pendingPayments : budgetItems.filter((b) => b.status !== 'Lunas').slice(0, 5)
+    );
   } else {
     payload = buildMonthlyReportEmail(couple, budgetItems, timelineTasks, guests);
   }
@@ -57,12 +65,14 @@ export const EmailModal: React.FC<EmailModalProps> = ({
   const handleSendSimulated = async () => {
     setIsSending(true);
     await new Promise((r) => setTimeout(r, 600));
-    await sendEmailNotification(payload);
+    // Simulasi saja — tidak ada email yang benar-benar terkirim. Dicatat di
+    // log sebagai 'Preview' (lihat WeddingContext.sendEmailNotification).
+    await sendEmailNotification(payload, true);
     setIsSending(false);
     setSendSuccess(true);
     setTimeout(() => {
       setSendSuccess(false);
-    }, 3000);
+    }, 5000);
   };
 
   const handleOpenMailto = () => {
@@ -79,10 +89,10 @@ export const EmailModal: React.FC<EmailModalProps> = ({
             <Mail className="w-5 h-5 text-stone-800" />
             <div>
               <h3 className="font-serif text-lg font-bold text-stone-900">
-                Sistem Notifikasi Email Pernikahan
+                Kirim Email ke Pasangan
               </h3>
               <p className="text-xs text-stone-500">
-                Kirim pembaruan dan laporan otomatis langsung ke email pasangan
+                Kirim laporan dan pengingat langsung ke email {couple.groomName} & {couple.brideName}
               </p>
             </div>
           </div>
@@ -101,7 +111,7 @@ export const EmailModal: React.FC<EmailModalProps> = ({
             <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">
               Jenis Notifikasi Email
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setTriggerType('monthly_report')}
@@ -112,7 +122,7 @@ export const EmailModal: React.FC<EmailModalProps> = ({
                 }`}
               >
                 <div className="text-xs font-semibold text-stone-900">
-                  Laporan Bulanan Eksekutif
+                  Laporan Bulanan Persiapan
                 </div>
                 <div className="text-[11px] text-stone-500 mt-0.5">
                   Rekapitulasi anggaran, progress checklist & status RSVP tamu
@@ -134,6 +144,22 @@ export const EmailModal: React.FC<EmailModalProps> = ({
                   Pemberitahuan tugas dan jadwal pembayaran mendesak
                 </div>
               </button>
+              <button
+                type="button"
+                onClick={() => setTriggerType('payment_due')}
+                className={`p-3 text-left rounded-xl border transition-all ${
+                  triggerType === 'payment_due'
+                    ? 'border-stone-900 bg-stone-50 shadow-xs'
+                    : 'border-stone-200 bg-white hover:border-stone-300'
+                }`}
+              >
+                <div className="text-xs font-semibold text-stone-900">
+                  Tagihan Jatuh Tempo
+                </div>
+                <div className="text-[11px] text-stone-500 mt-0.5">
+                  Rekap pembayaran vendor yang belum lunas beserta sisanya
+                </div>
+              </button>
             </div>
           </div>
 
@@ -150,7 +176,7 @@ export const EmailModal: React.FC<EmailModalProps> = ({
               className="w-full text-xs font-mono px-3 py-2 border border-stone-300 rounded-lg focus:ring-1 focus:ring-stone-900 focus:outline-none"
             />
             <div className="text-[11px] text-stone-400 mt-1">
-              Diprioritaskan ke email utama pengguna: <span className="font-medium text-stone-600">rivalzamzamelhasbi@gmail.com</span>
+              Diprioritaskan ke email utama pengguna: <span className="font-medium text-stone-600">{couple.groomEmail}</span>
             </div>
           </div>
 
@@ -202,7 +228,8 @@ export const EmailModal: React.FC<EmailModalProps> = ({
             {sendSuccess && (
               <span className="text-emerald-700 font-medium flex items-center gap-1">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Email berhasil dikirim dan dicatat ke log sistem!
+                Pratinjau tercatat di log — email belum terkirim otomatis. Gunakan
+                &apos;Buka di Gmail / Mailbox&apos; untuk mengirim lewat aplikasi email Anda.
               </span>
             )}
           </div>
@@ -222,7 +249,7 @@ export const EmailModal: React.FC<EmailModalProps> = ({
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-stone-900 hover:bg-stone-800 disabled:opacity-50 rounded-lg transition-colors"
             >
               <Send className="w-3.5 h-3.5" />
-              {isSending ? 'Mengirim...' : 'Kirim Notifikasi Sekarang'}
+              {isSending ? 'Mencatat...' : 'Simulasikan Pengiriman (Pratinjau)'}
             </button>
           </div>
         </div>

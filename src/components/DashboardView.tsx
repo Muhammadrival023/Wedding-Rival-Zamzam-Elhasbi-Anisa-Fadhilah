@@ -80,11 +80,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <div>
               <h4 className="text-sm font-bold text-amber-950">
-                Perhatian: {urgentTasks.length} Tugas Mendekati Tenggat Waktu!
+                Yuk, selesaikan bersama — {urgentTasks.length} tugas mendekati tenggat waktu.
               </h4>
               <p className="text-xs text-amber-800 mt-0.5">
                 Tugas terdekat: <span className="font-semibold">"{urgentTasks[0]?.title}"</span>{' '}
-                (Jatuh tempo: {urgentTasks[0]?.dueDate}, PIC: {urgentTasks[0]?.assignedTo}).
+                (tenggat: {urgentTasks[0]?.dueDate}, penanggung jawab: {urgentTasks[0]?.assignedTo}).
               </p>
             </div>
           </div>
@@ -205,7 +205,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {formatRupiah(totalRemainingCost)}
             </div>
             <div className="text-xs text-stone-500 mt-1">
-              Perlu dilunasi sesuai tanggal jatuh tempo masing-masing vendor
+              Cek tanggal pelunasannya di tiap vendor ya.
             </div>
           </div>
           <div className="pt-2">
@@ -245,7 +245,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-stone-900 bg-white hover:bg-stone-50 border border-stone-300 rounded-lg transition-colors"
           >
             <CalendarCheck className="w-3.5 h-3.5 text-stone-500" />
-            Sinkronkan ke Kalender (.ics)
+            Simpan ke Kalender
           </button>
           <button
             onClick={() => onOpenEmailModal('monthly_report')}
@@ -320,7 +320,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <div className="flex items-center gap-3 mt-1.5 text-[11px] text-stone-500">
                       <span className="font-mono text-stone-700">Tenggat: {task.dueDate}</span>
                       <span>·</span>
-                      <span>PIC: <strong className="text-stone-800">{task.assignedTo}</strong></span>
+                      <span>Penanggung jawab: <strong className="text-stone-800">{task.assignedTo}</strong></span>
                     </div>
                   </div>
                 </div>

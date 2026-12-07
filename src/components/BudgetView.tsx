@@ -231,7 +231,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({ onOpenEmailModal }) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs space-y-2">
           <div className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-            Target Pagu Anggaran
+            Target Anggaran
           </div>
           <div className="font-mono text-2xl font-bold text-stone-900 tabular-nums">
             {formatRupiah(totalTargetBudget)}
@@ -275,7 +275,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({ onOpenEmailModal }) => {
 
         <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs space-y-2">
           <div className="text-xs font-semibold text-amber-800 uppercase tracking-wider">
-            Sisa Pelunasan Wajib
+            Sisa yang Perlu Dilunasi
           </div>
           <div className="font-mono text-2xl font-bold text-amber-900 tabular-nums">
             {formatRupiah(totalRemaining)}
@@ -375,7 +375,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({ onOpenEmailModal }) => {
               {filteredItems.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-stone-500">
-                    Tidak ada pos anggaran yang cocok dengan filter.
+                    Belum ada pos anggaran yang cocok dengan filter ini — coba ubah pencarian atau tambah pos baru.
                   </td>
                 </tr>
               ) : (
@@ -386,7 +386,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({ onOpenEmailModal }) => {
                       <td className="py-3 px-4">
                         <div className="font-semibold text-stone-900">{item.name}</div>
                         <div className="text-[11px] text-stone-500 mt-0.5">
-                          {item.category} · PIC: {item.paidBy || 'Bersama'}
+                          {item.category} · Dibayar oleh: {item.paidBy || 'Bersama'}
                         </div>
                       </td>
 
